@@ -21,7 +21,7 @@ function createNoiseBuffer(
     for (let i = 0; i < length; i++) {
       const white = Math.random() * 2 - 1;
       if (type === 'white') {
-        data[i] = white * 0.45;
+        data[i] = white * 0.42;
       } else if (type === 'pink') {
         b0 = 0.99886 * b0 + white * 0.0555179;
         b1 = 0.99332 * b1 + white * 0.0750759;
@@ -32,91 +32,177 @@ function createNoiseBuffer(
         data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
         b6 = white * 0.115926;
       } else {
-        // brown noise
-        lastOut = (lastOut + 0.02 * white) / 1.02;
-        data[i] = lastOut * 2.2;
+        lastOut = (lastOut + 0.022 * white) / 1.022;
+        data[i] = lastOut * 2.4;
       }
     }
   }
   return buffer;
 }
 
-function scheduleHonk(ctx: BaseAudioContext, dest: AudioNode, time: number, dur = 0.45) {
-  const osc1 = ctx.createOscillator();
-  const osc2 = ctx.createOscillator();
-  const filter = ctx.createBiquadFilter();
-  const gain = ctx.createGain();
-  osc1.type = 'sawtooth';
-  osc2.type = 'sawtooth';
-  osc1.frequency.setValueAtTime(392, time);
-  osc2.frequency.setValueAtTime(494, time);
-  filter.type = 'bandpass';
-  filter.frequency.setValueAtTime(950, time);
-  filter.Q.setValueAtTime(1.4, time);
+/** Realistic dual-tone car horn (major 3rd 400Hz + 505Hz through brassy bandpass) */
+function scheduleRealisticCarHorn(ctx: BaseAudioContext, dest: AudioNode, time: number, doubleTap = false) {
+  const taps = doubleTap ? [{ offset: 0, dur: 0.18 }, { offset: 0.24, dur: 0.32 }] : [{ offset: 0, dur: 0.44 }];
+  const base = Math.random() > 0.5 ? 405 : 435;
+  taps.forEach((tap) => {
+    const t = time + tap.offset;
+    const osc1 = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc1.type = 'sawtooth';
+    osc2.type = 'sawtooth';
+    osc1.frequency.setValueAtTime(base, t);
+    osc2.frequency.setValueAtTime(base * 1.255, t); // authentic car horn dual-tone interval
 
-  gain.gain.setValueAtTime(0.001, time);
-  gain.gain.linearRampToValueAtTime(0.16, time + 0.03);
-  gain.gain.setValueAtTime(0.16, time + dur - 0.05);
-  gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1050, t);
+    bp.Q.setValueAtTime(1.6, t);
 
-  osc1.connect(filter);
-  osc2.connect(filter);
-  filter.connect(gain);
-  gain.connect(dest);
-  osc1.start(time);
-  osc2.start(time);
-  osc1.stop(time + dur + 0.02);
-  osc2.stop(time + dur + 0.02);
-}
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.15, t + 0.02);
+    g.gain.setValueAtTime(0.14, t + tap.dur - 0.04);
+    g.gain.exponentialRampToValueAtTime(0.001, t + tap.dur);
 
-function scheduleAirportChime(ctx: BaseAudioContext, dest: AudioNode, time: number) {
-  const notes = [523.25, 659.25, 783.99, 1046.5];
-  notes.forEach((freq, idx) => {
-    const t = time + idx * 0.24;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, t);
-    gain.gain.setValueAtTime(0.001, t);
-    gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
-    osc.connect(gain);
-    gain.connect(dest);
-    osc.start(t);
-    osc.stop(t + 0.6);
+    osc1.connect(bp);
+    osc2.connect(bp);
+    bp.connect(g);
+    g.connect(dest);
+    osc1.start(t);
+    osc2.start(t);
+    osc1.stop(t + tap.dur + 0.02);
+    osc2.stop(t + tap.dur + 0.02);
   });
 }
 
-function scheduleThunder(ctx: BaseAudioContext, dest: AudioNode, time: number) {
+/** Passing car Doppler whoosh for traffic realism */
+function schedulePassingCar(ctx: BaseAudioContext, dest: AudioNode, time: number) {
   const src = ctx.createBufferSource();
-  src.buffer = createNoiseBuffer(ctx, 2.6, 'brown');
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(220, time);
-  filter.frequency.exponentialRampToValueAtTime(55, time + 2.4);
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0.001, time);
-  gain.gain.linearRampToValueAtTime(0.55, time + 0.12);
-  gain.gain.exponentialRampToValueAtTime(0.001, time + 2.5);
-  src.connect(filter);
-  filter.connect(gain);
-  gain.connect(dest);
+  src.buffer = createNoiseBuffer(ctx, 1.8, 'pink');
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(260, time);
+  bp.frequency.exponentialRampToValueAtTime(920, time + 0.75);
+  bp.frequency.exponentialRampToValueAtTime(240, time + 1.65);
+  bp.Q.setValueAtTime(1.1, time);
+
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.001, time);
+  g.gain.linearRampToValueAtTime(0.28, time + 0.75);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 1.7);
+
+  src.connect(bp);
+  bp.connect(g);
+  g.connect(dest);
   src.start(time);
-  src.stop(time + 2.6);
+  src.stop(time + 1.75);
 }
 
-function scheduleCupClink(ctx: BaseAudioContext, dest: AudioNode, time: number) {
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(2800 + Math.random() * 900, time);
-  gain.gain.setValueAtTime(0.001, time);
-  gain.gain.linearRampToValueAtTime(0.07, time + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
-  osc.connect(gain);
-  gain.connect(dest);
-  osc.start(time);
-  osc.stop(time + 0.2);
+/** Authentic warm Airport PA 4-note chime with hall tail */
+function scheduleAirportChime(ctx: BaseAudioContext, dest: AudioNode, time: number) {
+  const notes = [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((freq, idx) => {
+    const t = time + idx * 0.25;
+    const osc = ctx.createOscillator();
+    const osc2 = ctx.createOscillator();
+    osc.type = 'sine';
+    osc2.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    osc2.frequency.setValueAtTime(freq * 2, t);
+    const g = ctx.createGain();
+    const g2 = ctx.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.14, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.95);
+    g2.gain.setValueAtTime(0.025, t);
+    g2.gain.exponentialRampToValueAtTime(0.0005, t + 0.35);
+
+    osc.connect(g);
+    osc2.connect(g2);
+    g2.connect(g);
+    g.connect(dest);
+    osc.start(t);
+    osc2.start(t);
+    osc.stop(t + 1.0);
+    osc2.stop(t + 0.4);
+  });
+}
+
+/** Realistic Thunder: sharp distant lightning crack + deep rolling sub-rumble */
+function scheduleRealisticThunder(ctx: BaseAudioContext, dest: AudioNode, time: number) {
+  // 1. Sharp crack
+  const crack = ctx.createBufferSource();
+  crack.buffer = createNoiseBuffer(ctx, 0.45, 'white');
+  const crackBP = ctx.createBiquadFilter();
+  crackBP.type = 'bandpass';
+  crackBP.frequency.setValueAtTime(1100, time);
+  crackBP.frequency.exponentialRampToValueAtTime(180, time + 0.4);
+  crackBP.Q.setValueAtTime(0.8, time);
+  const crackG = ctx.createGain();
+  crackG.gain.setValueAtTime(0.001, time);
+  crackG.gain.linearRampToValueAtTime(0.45, time + 0.025);
+  crackG.gain.exponentialRampToValueAtTime(0.001, time + 0.42);
+  crack.connect(crackBP);
+  crackBP.connect(crackG);
+  crackG.connect(dest);
+  crack.start(time);
+  crack.stop(time + 0.45);
+
+  // 2. Deep rolling sub-rumble
+  const rumble = ctx.createBufferSource();
+  rumble.buffer = createNoiseBuffer(ctx, 3.2, 'brown');
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(210, time);
+  lp.frequency.exponentialRampToValueAtTime(52, time + 3.0);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.001, time);
+  g.gain.linearRampToValueAtTime(0.68, time + 0.14);
+  g.gain.linearRampToValueAtTime(0.42, time + 0.9);
+  g.gain.linearRampToValueAtTime(0.55, time + 1.35);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 3.15);
+  rumble.connect(lp);
+  lp.connect(g);
+  g.connect(dest);
+  rumble.start(time);
+  rumble.stop(time + 3.2);
+}
+
+/** Realistic porcelain cup-on-saucer clink + espresso steam hiss */
+function scheduleCafeDetails(ctx: BaseAudioContext, dest: AudioNode, time: number) {
+  // Dual ceramic partials
+  [2650 + Math.random() * 500, 4120 + Math.random() * 650].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, time + i * 0.012);
+    g.gain.setValueAtTime(0.001, time + i * 0.012);
+    g.gain.linearRampToValueAtTime(i === 0 ? 0.065 : 0.035, time + i * 0.012 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.001, time + i * 0.012 + 0.17);
+    osc.connect(g);
+    g.connect(dest);
+    osc.start(time + i * 0.012);
+    osc.stop(time + i * 0.012 + 0.19);
+  });
+
+  // Occasional espresso steam wand hiss
+  if (Math.random() > 0.55) {
+    const steam = ctx.createBufferSource();
+    steam.buffer = createNoiseBuffer(ctx, 0.9, 'white');
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(4200, time + 0.25);
+    hp.Q.setValueAtTime(1.4, time + 0.25);
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.001, time + 0.25);
+    sg.gain.linearRampToValueAtTime(0.08, time + 0.4);
+    sg.gain.exponentialRampToValueAtTime(0.001, time + 1.1);
+    steam.connect(hp);
+    hp.connect(sg);
+    sg.connect(dest);
+    steam.start(time + 0.25);
+    steam.stop(time + 1.15);
+  }
 }
 
 function scheduleCricket(ctx: BaseAudioContext, dest: AudioNode, time: number) {
@@ -160,7 +246,7 @@ function scheduleRefereeWhistle(ctx: BaseAudioContext, dest: AudioNode, time: nu
 }
 
 /**
- * Starts an ambient soundscape on a live AudioContext OR schedules it for `offlineDuration` on an OfflineAudioContext.
+ * Starts a realistic ambient soundscape on a live AudioContext OR schedules it for `offlineDuration` on an OfflineAudioContext.
  */
 export function startAmbientSoundscape(
   ctx: BaseAudioContext,
@@ -183,7 +269,6 @@ export function startAmbientSoundscape(
   const isOffline = typeof offlineDuration === 'number' && offlineDuration > 0;
   const loopDur = isOffline ? Math.min(8, Math.max(2, offlineDuration)) : 5;
 
-  // Base continuous bed
   const addNoiseBed = (
     noiseType: 'white' | 'pink' | 'brown',
     filterType: BiquadFilterType,
@@ -226,61 +311,74 @@ export function startAmbientSoundscape(
   };
 
   if (ambientId === 'traffic') {
-    addNoiseBed('brown', 'lowpass', 280, 0.7, 0.55, 0.25, 80);
-    addNoiseBed('pink', 'bandpass', 700, 0.8, 0.2);
+    // Deep city engine hum + asphalt tire hiss + passing cars + realistic dual-tone horns
+    addNoiseBed('brown', 'lowpass', 240, 0.7, 0.58, 0.22, 70);
+    addNoiseBed('pink', 'bandpass', 780, 0.7, 0.22, 0.35, 160);
     if (isOffline) {
-      for (let t = 0.8; t < offlineDuration - 0.5; t += 2.8) {
-        scheduleHonk(ctx, masterGain, t, 0.38);
+      for (let t = 0.6; t < offlineDuration - 0.6; t += 2.6) {
+        scheduleRealisticCarHorn(ctx, masterGain, t, Math.floor(t) % 2 === 0);
+      }
+      for (let t = 0.3; t < offlineDuration - 1.5; t += 3.1) {
+        schedulePassingCar(ctx, masterGain, t);
       }
     } else {
-      scheduleHonk(ctx, masterGain, ctx.currentTime + 0.6, 0.35);
+      scheduleRealisticCarHorn(ctx, masterGain, ctx.currentTime + 0.5, true);
+      schedulePassingCar(ctx, masterGain, ctx.currentTime + 0.9);
       timers.push(
         window.setInterval(() => {
-          scheduleHonk(ctx, masterGain, ctx.currentTime + 0.05, 0.3 + Math.random() * 0.25);
-        }, 2900)
-      );
-    }
-  } else if (ambientId === 'airport') {
-    addNoiseBed('pink', 'bandpass', 550, 0.7, 0.35);
-    addNoiseBed('brown', 'lowpass', 180, 0.9, 0.3);
-    if (isOffline) {
-      for (let t = 0.6; t < offlineDuration - 1.2; t += 4.2) {
-        scheduleAirportChime(ctx, masterGain, t);
-      }
-    } else {
-      scheduleAirportChime(ctx, masterGain, ctx.currentTime + 0.4);
-      timers.push(
+          scheduleRealisticCarHorn(ctx, masterGain, ctx.currentTime + 0.05, Math.random() > 0.45);
+        }, 2800),
         window.setInterval(() => {
-          scheduleAirportChime(ctx, masterGain, ctx.currentTime + 0.05);
-        }, 4800)
+          schedulePassingCar(ctx, masterGain, ctx.currentTime + 0.05);
+        }, 3400)
       );
     }
   } else if (ambientId === 'rain') {
-    addNoiseBed('pink', 'bandpass', 2400, 0.5, 0.48);
-    addNoiseBed('white', 'highpass', 3200, 0.7, 0.14);
+    // Multi-layer stereo rain: soft steady patter + crisp droplet shimmer + realistic rolling thunder
+    addNoiseBed('pink', 'bandpass', 1800, 0.45, 0.48, 0.16, 260);
+    addNoiseBed('white', 'highpass', 3600, 0.7, 0.16);
+    addNoiseBed('brown', 'lowpass', 320, 0.6, 0.24);
     if (isOffline) {
-      for (let t = 1.2; t < offlineDuration - 1.5; t += 4.5) {
-        scheduleThunder(ctx, masterGain, t);
+      for (let t = 0.9; t < offlineDuration - 1.8; t += 4.6) {
+        scheduleRealisticThunder(ctx, masterGain, t);
       }
     } else {
-      scheduleThunder(ctx, masterGain, ctx.currentTime + 1.0);
+      scheduleRealisticThunder(ctx, masterGain, ctx.currentTime + 0.8);
       timers.push(
         window.setInterval(() => {
-          scheduleThunder(ctx, masterGain, ctx.currentTime + 0.05);
+          scheduleRealisticThunder(ctx, masterGain, ctx.currentTime + 0.05);
         }, 5200)
       );
     }
-  } else if (ambientId === 'cafe') {
-    addNoiseBed('pink', 'bandpass', 900, 0.9, 0.42, 0.4, 220);
-    addNoiseBed('brown', 'lowpass', 350, 0.6, 0.25);
+  } else if (ambientId === 'airport') {
+    addNoiseBed('pink', 'bandpass', 580, 0.65, 0.36, 0.18, 90);
+    addNoiseBed('brown', 'lowpass', 165, 0.9, 0.34);
     if (isOffline) {
-      for (let t = 0.7; t < offlineDuration - 0.3; t += 1.9) {
-        scheduleCupClink(ctx, masterGain, t);
+      for (let t = 0.5; t < offlineDuration - 1.3; t += 4.2) {
+        scheduleAirportChime(ctx, masterGain, t);
       }
     } else {
+      scheduleAirportChime(ctx, masterGain, ctx.currentTime + 0.35);
       timers.push(
         window.setInterval(() => {
-          scheduleCupClink(ctx, masterGain, ctx.currentTime + 0.05);
+          scheduleAirportChime(ctx, masterGain, ctx.currentTime + 0.05);
+        }, 4600)
+      );
+    }
+  } else if (ambientId === 'cafe') {
+    // Cozy warm multi-band crowd chatter + porcelain cups & espresso steam
+    addNoiseBed('pink', 'bandpass', 850, 0.85, 0.42, 0.45, 240);
+    addNoiseBed('pink', 'bandpass', 1650, 1.1, 0.22, 0.32, 280);
+    addNoiseBed('brown', 'lowpass', 300, 0.6, 0.22);
+    if (isOffline) {
+      for (let t = 0.6; t < offlineDuration - 0.5; t += 1.8) {
+        scheduleCafeDetails(ctx, masterGain, t);
+      }
+    } else {
+      scheduleCafeDetails(ctx, masterGain, ctx.currentTime + 0.4);
+      timers.push(
+        window.setInterval(() => {
+          scheduleCafeDetails(ctx, masterGain, ctx.currentTime + 0.05);
         }, 2100)
       );
     }

@@ -73,7 +73,8 @@ export const LiveMicView: React.FC<LiveMicViewProps> = ({
       ctx,
       micSrcRef.current,
       gainNodeRef.current,
-      activeFilter.params
+      activeFilter.params,
+      { useRealtimePitchShift: true }
     );
   }, [activeFilter, isLive]);
 
@@ -98,7 +99,9 @@ export const LiveMicView: React.FC<LiveMicViewProps> = ({
       outGain.connect(liveAnalyser);
       liveAnalyser.connect(ctx.destination);
 
-      cleanupRef.current = buildEffectChain(ctx, micSrc, outGain, activeFilter.params);
+      cleanupRef.current = buildEffectChain(ctx, micSrc, outGain, activeFilter.params, {
+        useRealtimePitchShift: true,
+      });
 
       micSrcRef.current = micSrc;
       gainNodeRef.current = outGain;

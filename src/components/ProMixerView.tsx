@@ -2,11 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Sliders, Play, Square, Save, RotateCcw } from 'lucide-react';
 import { Language, VoiceEffectParams } from '../types';
 import { DEFAULT_EFFECT_PARAMS } from '../audio/presets';
-import {
-  buildEffectChain,
-  computePlaybackRate,
-  getAudioContext,
-} from '../audio/audioEngine';
+import { buildEffectChain, getAudioContext } from '../audio/audioEngine';
+import { processPitchAndSpeedBuffer } from '../audio/dspEngine';
 
 interface ProMixerViewProps {
   lang: Language;
@@ -56,9 +53,16 @@ export const ProMixerView: React.FC<ProMixerViewProps> = ({
       return;
     }
     const ctx = getAudioContext();
+    const processed = processPitchAndSpeedBuffer(
+      ctx,
+      audioBuffer,
+      params.pitch,
+      params.speed,
+      params.preservePitch !== false
+    );
     const src = ctx.createBufferSource();
-    src.buffer = audioBuffer;
-    src.playbackRate.setValueAtTime(computePlaybackRate(params), ctx.currentTime);
+    src.buffer = processed;
+    src.playbackRate.setValueAtTime(1.0, ctx.currentTime);
     cleanupRef.current = buildEffectChain(ctx, src, ctx.destination, params);
     src.onended = () => {
       cleanupRef.current?.stopOscillators();
@@ -119,7 +123,7 @@ export const ProMixerView: React.FC<ProMixerViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {/* Pitch */}
           <div className="rounded-xl bg-[#0F172A] border border-slate-700/70 p-3.5 space-y-2">
             <div className="flex justify-between text-xs font-bold">
@@ -137,6 +141,27 @@ export const ProMixerView: React.FC<ProMixerViewProps> = ({
             />
           </div>
 
+          {/* Formant Shift */}
+          <div className="rounded-xl bg-[#0F172A] border border-slate-700/70 p-3.5 space-y-2">
+            <div className="flex justify-between text-xs font-bold">
+              <span>{t.formantLabel}</span>
+              <span className="text-emerald-400">
+                {(params.formantShift ?? 0) > 0
+                  ? `+${Math.round((params.formantShift ?? 0) * 100)}%`
+                  : `${Math.round((params.formantShift ?? 0) * 100)}%`}
+              </span>
+            </div>
+            <input
+              type="range"
+              min={-1}
+              max={1}
+              step={0.05}
+              value={params.formantShift ?? 0}
+              onChange={(e) => update('formantShift', parseFloat(e.target.value))}
+              className="studio-slider"
+            />
+          </div>
+
           {/* Speed */}
           <div className="rounded-xl bg-[#0F172A] border border-slate-700/70 p-3.5 space-y-2">
             <div className="flex justify-between text-xs font-bold">
@@ -146,7 +171,7 @@ export const ProMixerView: React.FC<ProMixerViewProps> = ({
             <input
               type="range"
               min={0.5}
-              max={2.0}
+              max={2.5}
               step={0.05}
               value={params.speed}
               onChange={(e) => update('speed', parseFloat(e.target.value))}
@@ -256,6 +281,22 @@ export const ProMixerView: React.FC<ProMixerViewProps> = ({
             />
           </div>
         </div>
+
+        {/* Preserve Pitch Toggle */}
+        <button
+          type="button"
+          onClick={() => update('preservePitch', params.preservePitch === false)}
+          className={`inline-flex items-center gap-3 px-4 py-2 rounded-xl border text-xs font-bold cursor-pointer ${
+            params.preservePitch !== false
+              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+              : 'bg-[#0F172A] border-slate-700 text-slate-300'
+          }`}
+        >
+          <span>{t.preservePitchLabel}:</span>
+          <span className="font-extrabold">
+            {params.preservePitch !== false ? t.preservePitchOn : t.preservePitchOff}
+          </span>
+        </button>
 
         {/* Save Custom Filter */}
         <div className="flex flex-col sm:flex-row gap-2.5 pt-3 border-t border-slate-700/70">

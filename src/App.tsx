@@ -153,17 +153,17 @@ export function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0F172A] text-slate-100 flex flex-col lg:flex-row">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-[#1E293B] border-e border-slate-700/80 p-4 justify-between sticky top-0 h-screen">
-        <div className="space-y-6">
-          <div className="flex items-center gap-3 px-2 pt-1">
+    <div className="min-h-[100dvh] w-full bg-[#0F172A] text-slate-100 flex flex-col md:flex-row">
+      {/* Tablet (compact rail) & Desktop (full) Sidebar */}
+      <aside className="hidden md:flex md:flex-col md:w-20 lg:w-64 md:shrink-0 bg-[#1E293B] border-e border-slate-700/80 p-2.5 lg:p-4 justify-between sticky top-0 h-[100dvh]">
+        <div className="space-y-5">
+          <div className="flex items-center justify-center lg:justify-start gap-3 px-1 lg:px-2 pt-1">
             <div className="w-11 h-11 rounded-2xl bg-[#6366F1] flex items-center justify-center text-white font-black text-xl shrink-0">
               🎙️
             </div>
-            <div className="min-w-0">
+            <div className="hidden lg:block min-w-0">
               <h1 className="font-black text-lg text-white leading-tight truncate">{t.appName}</h1>
-              <p className="text-[11px] text-amber-400 font-bold truncate">Sawt Pro Studio</p>
+              <p className="text-[11px] text-amber-400 font-bold truncate">Sawt Pro Studio v2</p>
             </div>
           </div>
 
@@ -174,17 +174,18 @@ export function App() {
                 <button
                   key={item.id}
                   type="button"
+                  title={item.label}
                   onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+                  className={`w-full flex flex-col lg:flex-row items-center justify-center lg:justify-start gap-1 lg:gap-3 px-2 lg:px-3.5 py-2.5 rounded-xl text-[10px] lg:text-sm font-bold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#6366F1] text-white'
                       : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                   }`}
                 >
                   {item.icon}
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate max-w-full">{item.label}</span>
                   {item.id === 'library' && recordings.length > 0 && (
-                    <span className="ms-auto text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#0F172A] text-[#F59E0B]">
+                    <span className="hidden lg:inline-block ms-auto text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#0F172A] text-[#F59E0B]">
                       {recordings.length}
                     </span>
                   )}
@@ -194,16 +195,16 @@ export function App() {
           </nav>
         </div>
 
-        <div className="space-y-2.5 pt-4 border-t border-slate-700/70">
-          <div className="flex items-center justify-between px-2 text-xs text-emerald-400 font-bold">
-            <span className="inline-flex items-center gap-1.5">
+        <div className="space-y-2.5 pt-3 border-t border-slate-700/70">
+          <div className="flex flex-col lg:flex-row items-center justify-between gap-2 px-1 lg:px-2 text-xs text-emerald-400 font-bold">
+            <span className="hidden lg:inline-flex items-center gap-1.5">
               <WifiOff className="w-3.5 h-3.5" />
               <span>{t.offlineBadge}</span>
             </span>
             <button
               type="button"
               onClick={() => setLang((l) => (l === 'ar' ? 'en' : 'ar'))}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0F172A] border border-slate-700 text-slate-200 hover:border-[#6366F1] cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0F172A] border border-slate-700 text-slate-200 hover:border-[#6366F1] cursor-pointer w-full lg:w-auto"
             >
               <Globe className="w-3.5 h-3.5 text-[#F59E0B]" />
               <span>{t.langSwitch}</span>
@@ -213,18 +214,19 @@ export function App() {
             href="privacy.html"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 px-2 text-[11px] text-slate-400 hover:text-slate-200"
+            title={t.privacyLink}
+            className="flex items-center justify-center lg:justify-start gap-1.5 px-1 lg:px-2 text-[11px] text-slate-400 hover:text-slate-200"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#6366F1]" />
-            <span>{t.privacyLink}</span>
+            <ShieldCheck className="w-4 h-4 lg:w-3.5 lg:h-3.5 text-[#6366F1]" />
+            <span className="hidden lg:inline">{t.privacyLink}</span>
           </a>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 pb-20 lg:pb-6">
+      {/* Main Content Area — Full Width Responsive for Mobile, Tablet & Desktop */}
+      <div className="flex-1 flex flex-col min-w-0 w-full pb-20 md:pb-4">
         {/* Mobile Header */}
-        <header className="lg:hidden sticky top-0 z-30 bg-[#1E293B] border-b border-slate-700/80 px-4 py-3 flex items-center justify-between gap-2">
+        <header className="md:hidden sticky top-0 z-30 bg-[#1E293B] border-b border-slate-700/80 px-3.5 pb-2.5 safe-top flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#6366F1] flex items-center justify-center text-lg shrink-0">
               🎙️
@@ -259,8 +261,8 @@ export function App() {
           </div>
         </header>
 
-        {/* Active View Container */}
-        <main className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 py-4 sm:py-6 flex-1">
+        {/* Active View Container — Edge-to-Edge Full Screen */}
+        <main className="w-full px-3 sm:px-5 lg:px-6 py-3.5 sm:py-5 flex-1">
           {activeTab === 'studio' && (
             <StudioView
               lang={lang}
@@ -372,7 +374,7 @@ export function App() {
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1E293B] border-t border-slate-700/90 px-1.5 py-1.5 overflow-x-auto">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1E293B] border-t border-slate-700/90 px-1.5 pt-1.5 safe-bottom overflow-x-auto">
         <div className="flex items-center justify-between gap-1 min-w-max mx-auto">
           {navItems.map((item) => {
             const active = activeTab === item.id;
@@ -396,7 +398,7 @@ export function App() {
       {/* Toast Notification (zero blur, solid crisp surface) */}
       {toast && (
         <div
-          className={`fixed bottom-20 lg:bottom-6 start-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl border text-xs sm:text-sm font-bold text-white max-w-[92vw] text-center ${
+          className={`fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl border text-xs sm:text-sm font-bold text-white max-w-[92vw] text-center ${
             toast.type === 'success'
               ? 'bg-emerald-700 border-emerald-400'
               : toast.type === 'error'

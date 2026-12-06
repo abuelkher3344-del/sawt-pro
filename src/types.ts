@@ -10,21 +10,41 @@ export type TabId =
   | 'live'
   | 'library';
 
-export type FilterCategory = 'all' | 'prank' | 'creator' | 'character' | 'space' | 'custom';
+export type FilterCategory =
+  | 'all'
+  | 'girls'
+  | 'men'
+  | 'funny'
+  | 'space'
+  | 'custom';
+
+export interface BleepRegion {
+  id: string;
+  startSec: number;
+  endSec: number;
+}
 
 export interface VoiceEffectParams {
-  /** Semitones: -12 to +12 */
+  /** Semitones: -12 to +12 (independent of speed when preservePitch is true) */
   pitch: number;
-  /** Playback speed multiplier: 0.5 to 2.0 */
+  /** Formant shift: -1.0 (deep/masculine vocal tract) to +1.0 (bright/feminine vocal tract) */
+  formantShift?: number;
+  /** Playback speed multiplier: 0.5 to 2.5 */
   speed: number;
+  /** Keep original pitch when changing speed (default true) */
+  preservePitch?: boolean;
   /** Echo / Reverb mix: 0 to 100 */
   echo: number;
-  /** Echo delay in ms: 40 to 600 */
+  /** Echo delay in ms: 30 to 600 */
   echoDelay: number;
   /** Reverb decay in seconds: 0 to 3.5 */
   reverbDecay: number;
+  /** Warm low-passed hall/mosque reverb tone */
+  warmReverb?: boolean;
   /** Bass gain in dB: -15 to +15 */
   bass: number;
+  /** Mid presence gain in dB: -12 to +12 */
+  mid?: number;
   /** Treble gain in dB: -15 to +15 */
   treble: number;
   /** Distortion amount: 0 to 100 */
@@ -43,7 +63,11 @@ export interface VoiceEffectParams {
   lfoRate?: number;
   /** LFO wobble depth (0 to 1) */
   lfoDepth?: number;
-  /** Broadcast / Podcast studio compressor & warmth */
+  /** Subtle natural vocal vibrato/tremolo for elderly voice */
+  vocalVibrato?: boolean;
+  /** Playful resonant nasal meow formant modulation for Cat Voice */
+  catMeowMode?: boolean;
+  /** Broadcast / Podcast studio compressor, noise cut & clarity */
   podcastMode?: boolean;
 }
 
@@ -55,6 +79,7 @@ export interface VoiceFilterPreset {
   descEn: string;
   category: Exclude<FilterCategory, 'all'>;
   emoji: string;
+  badge?: string;
   params: VoiceEffectParams;
   isCustom?: boolean;
 }
@@ -77,7 +102,13 @@ export interface AmbientPreset {
 }
 
 export type MemeSoundId =
+  | 'ambulance'
   | 'police'
+  | 'cat-meow'
+  | 'dog-bark'
+  | 'lion-roar'
+  | 'rooster'
+  | 'bleep-1000'
   | 'evil-laugh'
   | 'applause'
   | 'explosion'
@@ -89,6 +120,7 @@ export interface MemeSoundItem {
   nameAr: string;
   nameEn: string;
   emoji: string;
+  group: 'siren' | 'animal' | 'prank';
   color: string;
 }
 
@@ -111,4 +143,25 @@ export interface CustomFilterRecord {
   name: string;
   createdAt: number;
   params: VoiceEffectParams;
+}
+
+export type VideoOverlayKind = 'blur' | 'pixelate' | 'mask';
+
+export type VideoOverlayShape = 'rect' | 'circle';
+
+export interface VideoOverlayItem {
+  id: string;
+  kind: VideoOverlayKind;
+  shape: VideoOverlayShape;
+  /** Normalized 0..1 coordinates relative to video frame */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** For blur/pixelate intensity (1..10) */
+  intensity: number;
+  /** For mask/sticker type id */
+  maskId?: string;
+  /** Rotation in degrees */
+  rotation?: number;
 }
