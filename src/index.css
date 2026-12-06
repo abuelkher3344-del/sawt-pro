@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --bg-main: #0F172A;
+    --bg-surface: #1E293B;
+    --bg-elevated: #273549;
+    --accent-indigo: #6366F1;
+    --accent-gold: #F59E0B;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #0F172A;
+    color: #F1F5F9;
+    font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom studio range sliders — zero blur, GPU-friendly */
+input[type='range'].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: #0F172A;
+  border: 1px solid #334155;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #6366F1;
+  border: 2px solid #E0E7FF;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+input[type='range'].studio-slider::-webkit-slider-thumb:hover,
+input[type='range'].studio-slider::-webkit-slider-thumb:active {
+  transform: scale(1.15);
+  background: #818CF8;
+}
+
+input[type='range'].studio-slider.gold::-webkit-slider-thumb {
+  background: #F59E0B;
+  border-color: #FEF3C7;
+}
+
+input[type='range'].studio-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #6366F1;
+  border: 2px solid #E0E7FF;
+  cursor: pointer;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0F172A;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Pulse animation for recording indicator */
+@keyframes rec-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+}
+
+.animate-rec-pulse {
+  animation: rec-pulse 1.1s ease-in-out infinite;
+}

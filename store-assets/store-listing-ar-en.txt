@@ -1,0 +1,67 @@
+====================================================================
+GOOGLE PLAY CONSOLE STORE LISTING — صوت برو | Sawt Pro
+Package ID: io.github.abuelkher3344_del.sawtpro
+Live URL: https://abuelkher3344-del.github.io/sawt-pro/
+Privacy Policy: https://abuelkher3344-del.github.io/sawt-pro/privacy.html
+Developer Email: abuelkher3344@gmail.com
+====================================================================
+
+[1] العربية (Arabic — Primary Listing)
+--------------------------------------------------------------------
+■ اسم التطبيق (App Name — max 30 chars):
+صوت برو - تغيير الأصوات
+
+■ الوصف القصير (Short Description — max 80 chars):
+استوديو تغيير الأصوات والمقالب أوفلاين +24 فلتر، صوت الفيديو، وبالمقلوب!
+
+■ الوصف الطويل (Full Description):
+🎙️ صوت برو — Sawt Pro: استوديو تغيير الأصوات والمقالب الاحترافي (أوفلاين 100%)!
+
+حوّل صوتك في ثوانٍ بضغطة زر واحدة بدون إنترنت وبدون أي اشتراكات! يعمل تطبيق صوت برو بالكامل على جهازك لحماية خصوصيتك بنسبة 100%، ويجمع بين ترفيه المقالب وأدوات صناع المحتوى الاحترافية في واجهة استوديو داكنة فخمة وسريعة (60fps).
+
+✨ أبرز المميزات (كلها مجانية وأوفلاين 100%):
+• 🎭 أكثر من 24 فلتر صوتي حقيقي: صوت بنت، رجل عميق، طفل، غاز الهيليوم، سنجاب، روبوت، فضائي، وحش مرعب، شيطان درامي، عجوز، هاتف قديم، راديو، كهف، تحت الماء، ملعب ضخم، ولاسلكي شرطة.
+• 🎧 وضع استوديو البودكاست والمذيعين (Podcast Pro): تضخيم البيس وإضافة دفء إذاعي وعزل الضوضاء الخلفية بضغطة واحدة لصناع المحتوى والتعليق الصوتي.
+• 🌧️ أصوات الخلفية والأجواء الواقعية (Ambient Soundscapes): ادمج صوتك مع زحمة مرور وكلاكسات، مطار ونداء طائرات، مطر ورعد، كافيه مزدحم، غابة ليلية، قصر مرعب، أو ملعب كورة مع تحكم كامل بمستوى الصوت.
+• 🎬 تغيير صوت الفيديوهات للريلز وتيك توك: ارفع فيديو قصيراً، طبّق عليه أي فلتر صوتي مع معاينة فورية، وصدّره جاهزاً للنشر على TikTok و Reels و YouTube Shorts.
+• ⏪ تحدي الكلام بالمقلوب (Reverse Voice Challenge): اعكس أي صوت بضغطة زر، سجّل محاولتك في تقليده، ثم اعكسها مجدداً لتكتشف النتيجة المضحكة!
+• 🗣️ تحويل النص لصوت متغيّر (Text-to-Voice): اكتب أي نص بالعربي أو الإنجليزي واستمع إليه بفلاتر الطبقة والسرعة والصدى.
+• 🚨 لوحة أصوات المقالب السريعة (Meme Soundboard): أدخل سارينة شرطة، ضحكة شريرة، تصفيق، انفجار، بوق، أو موسيقى درامية مباشرة أثناء التسجيل!
+• 🎛️ مختبر الصوت اليدوي (Pro Studio Mixer): تحكم دقيق في Pitch و Speed و Echo و Reverb و Bass و Treble و Distortion مع حفظ فلترك الخاص باسمك.
+• ✂️ قص وتقطيع الصوت + المايك المباشر (Live Mic / Karaoke Mode).
+• 💾 مكتبة تسجيلاتي أوفلاين + تصدير فوري WAV و MP3 ومشاركة مباشرة على واتساب وتليجرام أو حفظه كنغمة رنين!
+
+🔒 خصوصية تامة 100%: لا يتم رفع أي تسجيل صوتي أو فيديو لأي سيرفر خارجي؛ كل المعالجة تتم محلياً على هاتفك فقط.
+
+■ الكلمات المفتاحية (ASO Keywords):
+تغيير الصوت, برنامج تغيير الصوت, مقالب صوتية, صوت بنت, هيليوم, روبوت, بودكاست, تغيير صوت الفيديو, تيك توك, ريلز, الكلام بالمقلوب, محرر صوت, مؤثرات صوتية, صوت برو, أوفلاين
+
+====================================================================
+
+[2] English Listing
+--------------------------------------------------------------------
+■ App Name (max 30 chars):
+Sawt Pro - Voice Changer
+
+■ Short Description (max 80 chars):
+Offline Voice Changer & Prank Studio: 24+ filters, video voice, reverse & mixer!
+
+■ Full Description:
+🎙️ Sawt Pro — Offline Voice Changer, Prank Soundboard & Podcast Studio!
+
+Transform your voice in seconds with 24+ real Web Audio filters, realistic ambient soundscapes, video voice changing, Reverse Voice Challenge, Text-to-Voice, and a full Pro Studio Mixer — 100% offline with zero server uploads!
+
+✨ Key Features (100% Free & Offline):
+• 🎭 24+ Real Voice Filters: Girl, Deep Man, Child, Helium, Chipmunk, Robot, Alien, Monster, Demon, Elderly, Old Phone, Vintage Radio, Cave, Underwater, Stadium, Walkie-Talkie & more.
+• 🎧 Podcast & Broadcaster Studio Mode: Instant warm bass, broadcast clarity, and noise cut for content creators.
+• 🌧️ Ambient Soundscapes: Mix your voice with Traffic & Horns, Airport Terminal, Rain & Thunder, Busy Cafe, Night Forest, Haunted Mansion, or Football Stadium.
+• 🎬 Video Voice Changer for TikTok & Reels: Upload a short video, preview any voice filter live, and export with the new voice!
+• ⏪ Reverse Voice Challenge: Flip any recording backwards, record your backwards imitation, and reverse it again to compare.
+• 🗣️ Text-to-Voice: Type Arabic or English text with custom pitch, speed & echo presets.
+• 🚨 Live Meme Soundboard: Trigger Police Siren, Evil Laugh, Applause, Explosion, Airhorn & Dramatic Sting live while recording.
+• 🎛️ Pro Studio Mixer: Fine-tune Pitch, Speed, Echo, Reverb, Bass, Treble & Distortion and save your own custom filters.
+• ✂️ Audio Trimmer + Live Mic / Karaoke Mode + Offline Library.
+• 📤 Instant WAV & MP3 export, Ringtone save & direct WhatsApp/Telegram sharing.
+
+■ ASO Keywords:
+voice changer, prank voice, audio effects, helium voice, robot voice, podcast studio, video voice changer, reverse voice challenge, soundboard, offline audio editor, sawt pro
