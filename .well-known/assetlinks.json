@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.abuelkher3344_del.sawtpro",
+      "sha256_cert_fingerprints": [
+        "F4:5B:19:4D:AB:AE:77:FD:1C:77:96:7F:2C:C3:E3:4E:4D:BD:84:12:D9:32:1F:7C:12:F2:18:AE:44:11:E0:6E"
+      ]
+    }
+  }
+]
