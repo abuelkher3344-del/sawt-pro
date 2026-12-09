@@ -6,3 +6,5 @@ dist/
 *.apk
 signing-info.txt
 .DS_Store
+# Local secret codes and AdMob release info
+secret-codes-and-updates/
